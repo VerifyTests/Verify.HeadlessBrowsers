@@ -7,7 +7,7 @@
     <PackageVersion Include="Magick.NET-Q16-AnyCPU" Version="15.1.1" />
     <PackageVersion Include="MarkdownSnippets.MsBuild" Version="30.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Playwright" Version="1.65.1" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
     <PackageVersion Include="ProjectDefaults" Version="1.0.191" />
     <PackageVersion Include="PuppeteerSharp" Version="25.19.0" />
     <PackageVersion Include="Sbom" Version="1.0.0" />
