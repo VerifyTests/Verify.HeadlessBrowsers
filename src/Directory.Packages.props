@@ -9,7 +9,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
     <PackageVersion Include="ProjectDefaults" Version="1.0.192" />
-    <PackageVersion Include="PuppeteerSharp" Version="25.19.0" />
+    <PackageVersion Include="PuppeteerSharp" Version="26.0.0" />
     <PackageVersion Include="Sbom" Version="1.0.0" />
     <PackageVersion Include="Selenium.WebDriver" Version="4.54.0" />
     <PackageVersion Include="Selenium.WebDriver.ChromeDriver" Version="158.0.8127.10700" />
