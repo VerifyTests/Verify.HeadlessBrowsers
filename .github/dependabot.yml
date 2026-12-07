@@ -5,3 +5,7 @@ updates:
   schedule:
     interval: daily
   open-pull-requests-limit: 10
+  ignore:
+    # The analyzers build against an old Roslyn, so they load in any compiler that can build net10.0
+    - dependency-name: "Microsoft.CodeAnalysis*"
+      update-types: ["version-update:semver-major", "version-update:semver-minor"]

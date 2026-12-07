@@ -9,5 +9,21 @@
     <PackageReference Include="Verify" />
     <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
     <PackageReference Include="Sbom" PrivateAssets="all" />
+    <ProjectReference Condition="$(Configuration)=='Release'"
+                      Include="..\Verify.Playwright.Analyzers\Verify.Playwright.Analyzers.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+    <ProjectReference Condition="$(Configuration)=='Release'"
+                      Include="..\Verify.Playwright.CodeFixes\Verify.Playwright.CodeFixes.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>Analyzer</OutputItemType>
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup Condition="$(Configuration)=='Release'">
+    <None Include="..\Verify.Playwright.Analyzers\bin\$(Configuration)\netstandard2.0\Verify.Playwright.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="..\Verify.Playwright.CodeFixes\bin\$(Configuration)\netstandard2.0\Verify.Playwright.CodeFixes.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 </Project>

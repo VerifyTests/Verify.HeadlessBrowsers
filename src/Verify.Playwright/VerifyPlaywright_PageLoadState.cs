@@ -2,9 +2,11 @@ namespace VerifyTests;
 
 public static partial class VerifyPlaywright
 {
+    [OverloadResolutionPriority(1)]
     public static void PageLoadState(this VerifySettings settings, LoadState? state, PageWaitForLoadStateOptions? options = null) =>
         settings.Context["Playwright.PageLoadState"] = new PageLoadStateSetting(state, options);
 
+    [OverloadResolutionPriority(1)]
     public static SettingsTask PageLoadState(this SettingsTask settings, LoadState? state, PageWaitForLoadStateOptions? options = null)
     {
         settings.CurrentSettings.PageLoadState(state, options);

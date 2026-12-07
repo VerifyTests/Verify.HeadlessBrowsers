@@ -1,0 +1,16 @@
+﻿using System.Threading.Tasks;
+using Microsoft.Playwright;
+
+public class Target
+{
+    public async Task Run(IPage page)
+    {
+        await page.WaitForFunctionAsync(
+            """
+            () => document.documentElement.dataset.theme === 'dark' &&
+                  localStorage.getItem('theme') === 'dark'
+            """,
+            null,
+            timeout: 10_000);
+    }
+}

@@ -17,9 +17,11 @@ public static partial class VerifyPlaywright
         };
     }
 
+    [OverloadResolutionPriority(1)]
     public static void LocatorScreenshotOptions(this VerifySettings settings, LocatorScreenshotOptions options) =>
         settings.Context["Playwright.LocatorScreenshotOptions"] = options;
 
+    [OverloadResolutionPriority(1)]
     public static SettingsTask LocatorScreenshotOptions(this SettingsTask settings, LocatorScreenshotOptions options, bool screenshotOnly = false)
     {
         settings.CurrentSettings.LocatorScreenshotOptions(options);

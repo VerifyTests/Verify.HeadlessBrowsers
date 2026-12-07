@@ -1,0 +1,14 @@
+﻿using System.Threading.Tasks;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+public class Target
+{
+    public async Task Run(ILocator locator)
+    {
+        await Expect(locator).ToHaveTextAsync(
+            "Saved",
+            ignoreCase: true,
+            timeout: 1000);
+    }
+}
