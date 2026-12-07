@@ -10,7 +10,7 @@ static class TestCompilation
         return Directory
             .EnumerateFiles(frameworkDirectory, "*.dll")
             .Where(IsManagedAssembly)
-            .Select(_ => (MetadataReference) MetadataReference.CreateFromFile(_))
+            .Select(MetadataReference (_) => MetadataReference.CreateFromFile(_))
             .ToList();
     }
 
@@ -37,7 +37,7 @@ static class TestCompilation
 
     // The assembly and the non framework assemblies it references. Playwright targets netstandard2.0,
     // so it needs Microsoft.Bcl.AsyncInterfaces
-    static List<MetadataReference> WithDependencies(System.Reflection.Assembly assembly)
+    static List<MetadataReference> WithDependencies(Assembly assembly)
     {
         var frameworkDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
         var references = new List<MetadataReference>
@@ -121,6 +121,6 @@ static class TestCompilation
             .ToList();
     }
 
-    public static async Task<List<Diagnostic>> GetAnalyzerDiagnostics(string source, bool includeVerifyPlaywright = true) =>
-        await GetAnalyzerDiagnostics(CreateDocument(source, includeVerifyPlaywright));
+    public static Task<List<Diagnostic>> GetAnalyzerDiagnostics(string source, bool includeVerifyPlaywright = true) =>
+        GetAnalyzerDiagnostics(CreateDocument(source, includeVerifyPlaywright));
 }

@@ -25,7 +25,7 @@ public class OptionsArgumentAnalyzerTests
         await Assert.That(diagnostic.Id).IsEqualTo("VPW001");
         await Assert.That(diagnostic.GetMessage()).IsEqualTo("'PageWaitForFunctionOptions' can be replaced with named arguments");
         var location = diagnostic.Location;
-        await Assert.That(location.SourceTree!.GetText().ToString(location.SourceSpan)).IsEqualTo("new() {Timeout = 10_000}");
+        await Assert.That((await location.SourceTree!.GetTextAsync()).ToString(location.SourceSpan)).IsEqualTo("new() {Timeout = 10_000}");
     }
 
     [Test]

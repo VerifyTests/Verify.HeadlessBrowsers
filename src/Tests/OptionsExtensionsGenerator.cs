@@ -58,7 +58,11 @@ public static class OptionsExtensionsGenerator
         var interfaces = typeof(IPage)
             .Assembly
             .GetExportedTypes()
-            .Where(_ => _.IsInterface && _.Namespace == playwrightNamespace)
+            .Where(_ => _ is
+            {
+                IsInterface: true,
+                Namespace: playwrightNamespace
+            })
             .OrderBy(_ => _.Name, StringComparer.Ordinal);
         foreach (var type in interfaces)
         {
@@ -149,8 +153,11 @@ public static class OptionsExtensionsGenerator
     }
 
     static bool IsOptionsType(Type type) =>
-        type.IsClass &&
-        type.Namespace == playwrightNamespace &&
+        type is
+        {
+            IsClass: true,
+            Namespace: playwrightNamespace
+        } &&
         type.Name.EndsWith("Options", StringComparison.Ordinal) &&
         GetOptionProperties(type, []).Count > 0;
 
