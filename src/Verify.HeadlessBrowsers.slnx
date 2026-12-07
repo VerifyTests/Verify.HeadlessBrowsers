@@ -18,6 +18,9 @@
     <File Path="nuget.md" />
   </Folder>
   <Project Path="Tests/Tests.csproj" />
+  <Project Path="Verify.Playwright.Analyzers.Tests/Verify.Playwright.Analyzers.Tests.csproj" />
+  <Project Path="Verify.Playwright.Analyzers/Verify.Playwright.Analyzers.csproj" />
+  <Project Path="Verify.Playwright.CodeFixes/Verify.Playwright.CodeFixes.csproj" />
   <Project Path="Verify.Playwright/Verify.Playwright.csproj" />
   <Project Path="Verify.Puppeteer/Verify.Puppeteer.csproj" />
   <Project Path="Verify.Selenium/Verify.Selenium.csproj" />

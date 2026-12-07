@@ -1,0 +1,12 @@
+﻿using Microsoft.Playwright;
+using VerifyTests;
+
+public class Target
+{
+    public SettingsTask Run(SettingsTask task) =>
+        task
+            .PageScreenshotOptions(
+                quality: 50,
+                type: ScreenshotType.Jpeg,
+                screenshotOnly: true);
+}

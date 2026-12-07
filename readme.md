@@ -65,7 +65,7 @@ await SocketWaiter.Wait(port: 5000);
 playwright = await Playwright.CreateAsync();
 browser = await playwright.Chromium.LaunchAsync();
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L13-L21' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightBuild' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L14-L22' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightBuild' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -80,7 +80,7 @@ var page = await browser.NewPageAsync();
 await page.GotoAsync("http://localhost:5000");
 await Verify(page);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L27-L33' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightPageUsage' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L28-L34' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightPageUsage' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 With the state of the element being rendered as a verified files:
@@ -119,6 +119,8 @@ With the state of the element being rendered as a verified files:
 
 #### PageScreenshotOptions
 
+Each [PageScreenshotOptions](https://playwright.dev/dotnet/docs/api/class-page#page-screenshot) option is an optional parameter. `Path` is not supported, since Verify captures the screenshot itself. An overload that takes a `PageScreenshotOptions` instance also exists.
+
 <!-- snippet: PageScreenshotOptions -->
 <a id='snippet-PageScreenshotOptions'></a>
 ```cs
@@ -126,13 +128,10 @@ var page = await browser.NewPageAsync();
 await page.GotoAsync("http://localhost:5000");
 await Verify(page)
     .PageScreenshotOptions(
-        new()
-        {
-            Quality = 50,
-            Type = ScreenshotType.Jpeg
-        });
+        quality: 50,
+        type: ScreenshotType.Jpeg);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L52-L64' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageScreenshotOptions' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L53-L62' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageScreenshotOptions' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -147,20 +146,17 @@ var page = await browser.NewPageAsync();
 await page.GotoAsync("http://localhost:5000");
 await Verify(page)
     .PageScreenshotOptions(
-        new()
-        {
-            Quality = 50,
-            Type = ScreenshotType.Jpeg
-        },
+        quality: 50,
+        type: ScreenshotType.Jpeg,
         screenshotOnly: true);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L70-L83' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageScreenshotOnlyOptions' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L83-L93' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageScreenshotOnlyOptions' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
 #### PageLoadState
 
-Before capturing a page, Verify waits for it to reach `LoadState.NetworkIdle`, with Playwright's default timeout. A page that never stops making requests (polling, a long-lived connection, a request that never completes) times out there. `PageLoadState` waits for a different load state, or with different options, instead:
+Before capturing a page, Verify waits for it to reach `LoadState.NetworkIdle`, with Playwright's default timeout. A page that never stops making requests (polling, a long-lived connection, a request that never completes) times out there. `PageLoadState` waits for a different load state, or with a different timeout, instead:
 
 <!-- snippet: PageLoadState -->
 <a id='snippet-PageLoadState'></a>
@@ -168,12 +164,9 @@ Before capturing a page, Verify waits for it to reach `LoadState.NetworkIdle`, w
 await Verify(page)
     .PageLoadState(
         LoadState.Load,
-        new()
-        {
-            Timeout = 10000
-        });
+        timeout: 10000);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L101-L111' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageLoadState' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L111-L118' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageLoadState' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Passing null skips the wait, for a test that has already waited for what it needs:
@@ -184,7 +177,7 @@ Passing null skips the wait, for a test that has already waited for what it need
 await Verify(page)
     .PageLoadState(null);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L119-L124' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageLoadStateSkip' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L126-L131' title='Snippet source file'>snippet source</a> | <a href='#snippet-PageLoadStateSkip' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -200,7 +193,7 @@ await page.GotoAsync("http://localhost:5000");
 var element = await page.QuerySelectorAsync("#someId");
 await Verify(element!);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L146-L153' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightElementUsage' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L153-L160' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightElementUsage' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 With the state of the element being rendered as a verified files:
@@ -220,6 +213,8 @@ Learn more
 
 #### ElementScreenshotOptions
 
+Takes the `ElementHandleScreenshotOptions` options as optional parameters, the same as [PageScreenshotOptions](#pagescreenshotoptions).
+
 <!-- snippet: ElementScreenshotOptions -->
 <a id='snippet-ElementScreenshotOptions'></a>
 ```cs
@@ -228,13 +223,10 @@ await page.GotoAsync("http://localhost:5000");
 var element = await page.QuerySelectorAsync("#someId");
 await Verify(element!)
     .ElementScreenshotOptions(
-        new()
-        {
-            Quality = 50,
-            Type = ScreenshotType.Jpeg
-        });
+        quality: 50,
+        type: ScreenshotType.Jpeg);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L172-L185' title='Snippet source file'>snippet source</a> | <a href='#snippet-ElementScreenshotOptions' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L179-L189' title='Snippet source file'>snippet source</a> | <a href='#snippet-ElementScreenshotOptions' title='Start of snippet'>anchor</a></sup>
 <a id='snippet-ElementScreenshotOptions-1'></a>
 ```cs
 var page = await browser.NewPageAsync();
@@ -242,14 +234,11 @@ await page.GotoAsync("http://localhost:5000");
 var element = await page.QuerySelectorAsync("#someId");
 await Verify(element!)
     .ElementScreenshotOptions(
-        new()
-        {
-            Quality = 50,
-            Type = ScreenshotType.Jpeg
-        },
+        quality: 50,
+        type: ScreenshotType.Jpeg,
         screenshotOnly: true);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L191-L205' title='Snippet source file'>snippet source</a> | <a href='#snippet-ElementScreenshotOptions-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L211-L222' title='Snippet source file'>snippet source</a> | <a href='#snippet-ElementScreenshotOptions-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -265,7 +254,7 @@ await page.GotoAsync("http://localhost:5000");
 var element = page.Locator("#someId");
 await Verify(element);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L159-L166' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightLocatorUsage' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L166-L173' title='Snippet source file'>snippet source</a> | <a href='#snippet-PlaywrightLocatorUsage' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 With the state of the element being rendered as a verified files:
@@ -285,6 +274,8 @@ Learn more
 
 #### LocatorScreenshotOptions
 
+Takes the `LocatorScreenshotOptions` options as optional parameters, the same as [PageScreenshotOptions](#pagescreenshotoptions).
+
 <!-- snippet: LocatorScreenshotOptions -->
 <a id='snippet-LocatorScreenshotOptions'></a>
 ```cs
@@ -293,13 +284,10 @@ await page.GotoAsync("http://localhost:5000");
 var element = page.Locator("#someId");
 await Verify(element)
     .LocatorScreenshotOptions(
-        new()
-        {
-            Quality = 50,
-            Type = ScreenshotType.Jpeg
-        });
+        quality: 50,
+        type: ScreenshotType.Jpeg);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L211-L224' title='Snippet source file'>snippet source</a> | <a href='#snippet-LocatorScreenshotOptions' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L247-L257' title='Snippet source file'>snippet source</a> | <a href='#snippet-LocatorScreenshotOptions' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 
@@ -315,15 +303,55 @@ await page.GotoAsync("http://localhost:5000");
 var element = page.Locator("#someId");
 await Verify(element)
     .LocatorScreenshotOptions(
-        new()
-        {
-            Quality = 50,
-            Type = ScreenshotType.Jpeg
-        },
+        quality: 50,
+        type: ScreenshotType.Jpeg,
         screenshotOnly: true);
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L230-L244' title='Snippet source file'>snippet source</a> | <a href='#snippet-LocatorScreenshotOnlyOptions' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L279-L290' title='Snippet source file'>snippet source</a> | <a href='#snippet-LocatorScreenshotOnlyOptions' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+
+
+### Options as named arguments
+
+Many Playwright methods take their options as a final options object:
+
+```cs
+await page.WaitForFunctionAsync(
+    "() => document.title === 'The Title'",
+    null,
+    new() {Timeout = 10_000});
+```
+
+Verify.Playwright adds an extension method for each of these that takes each option as an optional parameter instead, so the options can be passed as named arguments:
+
+<!-- snippet: OptionsAsNamedArguments -->
+<a id='snippet-OptionsAsNamedArguments'></a>
+```cs
+await page.WaitForFunctionAsync(
+    "() => document.title === 'The Title'",
+    timeout: 10_000);
+
+var button = page.GetByRole(AriaRole.Button, name: "Learn more");
+await Expect(button).ToBeVisibleAsync(timeout: 10_000);
+await button.ClickAsync(timeout: 10_000);
+```
+<sup><a href='/src/Tests/PlaywrightTests.cs#L231-L241' title='Snippet source file'>snippet source</a> | <a href='#snippet-OptionsAsNamedArguments' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The extension methods are in the `Microsoft.Playwright` namespace, so no extra `using` is needed. They are generated from the Playwright API, and cover every method (on `IPage`, `ILocator`, `IFrame`, `IBrowserContext`, the assertions, and the others) whose last parameter is a Playwright options object. Obsolete methods and obsolete options are skipped.
+
+The Verify.Playwright settings methods follow the same pattern: `PageScreenshotOptions`, `ElementScreenshotOptions`, `LocatorScreenshotOptions` and `PageLoadState` each have an overload that takes the options as optional parameters, alongside the existing overload that takes an options object.
+
+
+#### VPW001: Use named arguments instead of a Playwright options object
+
+The package includes an analyzer that reports a suggestion for any call, to a Playwright method or a Verify.Playwright settings method, that builds its options object with an object initializer (`new() {...}` or `new PageGotoOptions {...}`), and a code fix that converts it to named arguments. The suggestion is only reported when the converted call compiles. Options held in a variable, or set with a nested initializer, are left as is.
+
+The severity can be changed in `.editorconfig`:
+
+```ini
+dotnet_diagnostic.VPW001.severity = warning
+```
 
 
 ## Puppeteer Usage
@@ -588,7 +616,7 @@ await page.GotoAsync("http://localhost:5000");
 await Verify(page)
     .PrettyPrintHtml();
 ```
-<sup><a href='/src/Tests/PlaywrightTests.cs#L39-L46' title='Snippet source file'>snippet source</a> | <a href='#snippet-UsageWithAngleSharp' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Tests/PlaywrightTests.cs#L40-L47' title='Snippet source file'>snippet source</a> | <a href='#snippet-UsageWithAngleSharp' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Without the `.PrettyPrintHtml()` the result is:

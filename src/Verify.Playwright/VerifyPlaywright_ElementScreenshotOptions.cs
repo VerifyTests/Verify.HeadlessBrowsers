@@ -2,9 +2,11 @@
 
 public static partial class VerifyPlaywright
 {
+    [OverloadResolutionPriority(1)]
     public static void ElementScreenshotOptions(this VerifySettings settings, ElementHandleScreenshotOptions options) =>
         settings.Context["Playwright.ElementScreenshotOptions"] = options;
 
+    [OverloadResolutionPriority(1)]
     public static SettingsTask ElementScreenshotOptions(this SettingsTask settings, ElementHandleScreenshotOptions options, bool screenshotOnly = false)
     {
         settings.CurrentSettings.ElementScreenshotOptions(options);

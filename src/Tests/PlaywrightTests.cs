@@ -1,6 +1,7 @@
 ﻿using Microsoft.Playwright;
 using VerifyTests.AngleSharp;
 using VerifyTestsPlaywright;
+using static Microsoft.Playwright.Assertions;
 
 public class PlaywrightTests
 {
@@ -55,13 +56,25 @@ public class PlaywrightTests
         await page.GotoAsync("http://localhost:5000");
         await Verify(page)
             .PageScreenshotOptions(
+                quality: 50,
+                type: ScreenshotType.Jpeg);
+
+        #endregion
+    }
+
+    // The overload that takes an options object
+    [Test]
+    public async Task PageScreenshotOptionsObject()
+    {
+        var page = await browser.NewPageAsync();
+        await page.GotoAsync("http://localhost:5000");
+        await Verify(page)
+            .PageScreenshotOptions(
                 new()
                 {
                     Quality = 50,
                     Type = ScreenshotType.Jpeg
                 });
-
-        #endregion
     }
 
     [Test]
@@ -73,11 +86,8 @@ public class PlaywrightTests
         await page.GotoAsync("http://localhost:5000");
         await Verify(page)
             .PageScreenshotOptions(
-                new()
-                {
-                    Quality = 50,
-                    Type = ScreenshotType.Jpeg
-                },
+                quality: 50,
+                type: ScreenshotType.Jpeg,
                 screenshotOnly: true);
 
         #endregion
@@ -103,10 +113,7 @@ public class PlaywrightTests
         await Verify(page)
             .PageLoadState(
                 LoadState.Load,
-                new()
-                {
-                    Timeout = 10000
-                });
+                timeout: 10000);
 
         #endregion
     }
@@ -176,13 +183,26 @@ public class PlaywrightTests
         var element = await page.QuerySelectorAsync("#someId");
         await Verify(element!)
             .ElementScreenshotOptions(
+                quality: 50,
+                type: ScreenshotType.Jpeg);
+
+        #endregion
+    }
+
+    // The overload that takes an options object
+    [Test]
+    public async Task ElementScreenshotOptionsObject()
+    {
+        var page = await browser.NewPageAsync();
+        await page.GotoAsync("http://localhost:5000");
+        var element = await page.QuerySelectorAsync("#someId");
+        await Verify(element!)
+            .ElementScreenshotOptions(
                 new()
                 {
                     Quality = 50,
                     Type = ScreenshotType.Jpeg
                 });
-
-        #endregion
     }
 
     [Test]
@@ -195,12 +215,28 @@ public class PlaywrightTests
         var element = await page.QuerySelectorAsync("#someId");
         await Verify(element!)
             .ElementScreenshotOptions(
-                new()
-                {
-                    Quality = 50,
-                    Type = ScreenshotType.Jpeg
-                },
+                quality: 50,
+                type: ScreenshotType.Jpeg,
                 screenshotOnly: true);
+
+        #endregion
+    }
+
+    [Test]
+    public async Task OptionsAsNamedArguments()
+    {
+        var page = await browser.NewPageAsync();
+        await page.GotoAsync("http://localhost:5000");
+
+        #region OptionsAsNamedArguments
+
+        await page.WaitForFunctionAsync(
+            "() => document.title === 'The Title'",
+            timeout: 10_000);
+
+        var button = page.GetByRole(AriaRole.Button, name: "Learn more");
+        await Expect(button).ToBeVisibleAsync(timeout: 10_000);
+        await button.ClickAsync(timeout: 10_000);
 
         #endregion
     }
@@ -215,13 +251,26 @@ public class PlaywrightTests
         var element = page.Locator("#someId");
         await Verify(element)
             .LocatorScreenshotOptions(
+                quality: 50,
+                type: ScreenshotType.Jpeg);
+
+        #endregion
+    }
+
+    // The overload that takes an options object
+    [Test]
+    public async Task LocatorScreenshotOptionsObject()
+    {
+        var page = await browser.NewPageAsync();
+        await page.GotoAsync("http://localhost:5000");
+        var element = page.Locator("#someId");
+        await Verify(element)
+            .LocatorScreenshotOptions(
                 new()
                 {
                     Quality = 50,
                     Type = ScreenshotType.Jpeg
                 });
-
-        #endregion
     }
 
     [Test]
@@ -234,11 +283,8 @@ public class PlaywrightTests
         var element = page.Locator("#someId");
         await Verify(element)
             .LocatorScreenshotOptions(
-                new()
-                {
-                    Quality = 50,
-                    Type = ScreenshotType.Jpeg
-                },
+                quality: 50,
+                type: ScreenshotType.Jpeg,
                 screenshotOnly: true);
 
         #endregion
