@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -177,6 +178,21 @@ public static partial class PlaywrightOptionsExtensions
         object? arg = null,
         bool? strict = null) =>
         frame.EvalOnSelectorAsync<T>(
+            selector,
+            expression,
+            arg,
+            new FrameEvalOnSelectorOptions
+            {
+                Strict = strict
+            });
+
+    public static Task<JsonElement?> EvalOnSelectorAsync(
+        this IFrame frame,
+        string selector,
+        string expression,
+        object? arg = null,
+        bool? strict = null) =>
+        frame.EvalOnSelectorAsync(
             selector,
             expression,
             arg,

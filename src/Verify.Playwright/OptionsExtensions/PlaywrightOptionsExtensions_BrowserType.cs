@@ -16,6 +16,7 @@ public static partial class PlaywrightOptionsExtensions
         string endpoint,
         string? exposeNetwork = null,
         IEnumerable<KeyValuePair<string, string>>? headers = null,
+        ConnectLaunchOptions? launchOptions = null,
         float? slowMo = null,
         float? timeout = null) =>
         browserType.ConnectAsync(
@@ -24,6 +25,7 @@ public static partial class PlaywrightOptionsExtensions
             {
                 ExposeNetwork = exposeNetwork,
                 Headers = headers,
+                LaunchOptions = launchOptions,
                 SlowMo = slowMo,
                 Timeout = timeout
             });

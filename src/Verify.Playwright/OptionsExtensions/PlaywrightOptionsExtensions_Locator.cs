@@ -28,6 +28,21 @@ public static partial class PlaywrightOptionsExtensions
                 Timeout = timeout
             });
 
+    public static Task<string> AriaSnapshotJSONAsync(
+        this ILocator locator,
+        bool? boxes = null,
+        int? depth = null,
+        AriaSnapshotMode? mode = null,
+        float? timeout = null) =>
+        locator.AriaSnapshotJSONAsync(
+            new LocatorAriaSnapshotJSONOptions
+            {
+                Boxes = boxes,
+                Depth = depth,
+                Mode = mode,
+                Timeout = timeout
+            });
+
     public static Task BlurAsync(
         this ILocator locator,
         float? timeout = null) =>
@@ -190,6 +205,19 @@ public static partial class PlaywrightOptionsExtensions
         object? arg = null,
         float? timeout = null) =>
         locator.EvaluateAsync<T>(
+            expression,
+            arg,
+            new LocatorEvaluateOptions
+            {
+                Timeout = timeout
+            });
+
+    public static Task<JsonElement?> EvaluateAsync(
+        this ILocator locator,
+        string expression,
+        object? arg = null,
+        float? timeout = null) =>
+        locator.EvaluateAsync(
             expression,
             arg,
             new LocatorEvaluateOptions
@@ -837,19 +865,6 @@ public static partial class PlaywrightOptionsExtensions
             expression,
             arg,
             new LocatorWaitForFunctionOptions
-            {
-                Timeout = timeout
-            });
-
-    public static Task<JsonElement?> EvaluateAsync(
-        this ILocator locator,
-        string expression,
-        object? arg = null,
-        float? timeout = null) =>
-        locator.EvaluateAsync(
-            expression,
-            arg,
-            new LocatorEvaluateOptions
             {
                 Timeout = timeout
             });

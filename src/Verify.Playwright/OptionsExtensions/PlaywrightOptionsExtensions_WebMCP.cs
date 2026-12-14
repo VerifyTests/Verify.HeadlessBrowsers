@@ -4,6 +4,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Microsoft.Playwright;
@@ -16,6 +17,19 @@ public static partial class PlaywrightOptionsExtensions
         object? input = null,
         float? timeout = null) =>
         webMCP.CallToolAsync<T>(
+            name,
+            input,
+            new WebMCPCallToolOptions
+            {
+                Timeout = timeout
+            });
+
+    public static Task<JsonElement?> CallToolAsync(
+        this IWebMCP webMCP,
+        string name,
+        object? input = null,
+        float? timeout = null) =>
+        webMCP.CallToolAsync(
             name,
             input,
             new WebMCPCallToolOptions

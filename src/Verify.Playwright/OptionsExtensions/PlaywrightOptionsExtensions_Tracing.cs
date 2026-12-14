@@ -50,6 +50,7 @@ public static partial class PlaywrightOptionsExtensions
         string path,
         HarContentPolicy? content = null,
         HarMode? mode = null,
+        string? resourcesDir = null,
         string? urlFilter = null,
         Regex? urlFilterRegex = null,
         string? urlFilterString = null) =>
@@ -59,6 +60,7 @@ public static partial class PlaywrightOptionsExtensions
             {
                 Content = content,
                 Mode = mode,
+                ResourcesDir = resourcesDir,
                 UrlFilter = urlFilter,
                 UrlFilterRegex = urlFilterRegex,
                 UrlFilterString = urlFilterString

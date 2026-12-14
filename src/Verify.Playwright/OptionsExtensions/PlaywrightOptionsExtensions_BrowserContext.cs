@@ -57,6 +57,15 @@ public static partial class PlaywrightOptionsExtensions
                 Origin = origin
             });
 
+    public static Task<IPage> NewPageAsync(
+        this IBrowserContext browserContext,
+        bool? background = null) =>
+        browserContext.NewPageAsync(
+            new BrowserContextNewPageOptions
+            {
+                Background = background
+            });
+
     public static Task<IAsyncDisposable> RouteAsync(
         this IBrowserContext browserContext,
         string url,

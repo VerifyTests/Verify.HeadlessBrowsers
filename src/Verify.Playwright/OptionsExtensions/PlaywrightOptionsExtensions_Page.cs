@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -205,6 +206,21 @@ public static partial class PlaywrightOptionsExtensions
         object? arg = null,
         bool? strict = null) =>
         page.EvalOnSelectorAsync<T>(
+            selector,
+            expression,
+            arg,
+            new PageEvalOnSelectorOptions
+            {
+                Strict = strict
+            });
+
+    public static Task<JsonElement?> EvalOnSelectorAsync(
+        this IPage page,
+        string selector,
+        string expression,
+        object? arg = null,
+        bool? strict = null) =>
+        page.EvalOnSelectorAsync(
             selector,
             expression,
             arg,
@@ -583,6 +599,15 @@ public static partial class PlaywrightOptionsExtensions
         ConsoleMessagesFilter? filter = null) =>
         page.ConsoleMessagesAsync(
             new PageConsoleMessagesOptions
+            {
+                Filter = filter
+            });
+
+    public static Task<IReadOnlyList<string>> PageErrorsAsync(
+        this IPage page,
+        PageErrorsFilter? filter = null) =>
+        page.PageErrorsAsync(
+            new PagePageErrorsOptions
             {
                 Filter = filter
             });
@@ -1004,6 +1029,21 @@ public static partial class PlaywrightOptionsExtensions
         float? timeout = null) =>
         page.AriaSnapshotAsync(
             new PageAriaSnapshotOptions
+            {
+                Boxes = boxes,
+                Depth = depth,
+                Mode = mode,
+                Timeout = timeout
+            });
+
+    public static Task<string> AriaSnapshotJSONAsync(
+        this IPage page,
+        bool? boxes = null,
+        int? depth = null,
+        AriaSnapshotMode? mode = null,
+        float? timeout = null) =>
+        page.AriaSnapshotJSONAsync(
+            new PageAriaSnapshotJSONOptions
             {
                 Boxes = boxes,
                 Depth = depth,
