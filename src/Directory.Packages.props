@@ -12,7 +12,7 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" Pinned="true" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.14.0" Pinned="true" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.66.0" />
-    <PackageVersion Include="ProjectDefaults" Version="1.0.194" />
+    <PackageVersion Include="ProjectDefaults" Version="1.0.195" />
     <PackageVersion Include="PuppeteerSharp" Version="26.2.0" />
     <PackageVersion Include="Sbom" Version="1.0.0" />
     <PackageVersion Include="Selenium.WebDriver" Version="4.55.0" />
