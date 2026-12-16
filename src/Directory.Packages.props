@@ -8,9 +8,9 @@
     <PackageVersion Include="MarkdownSnippets.MsBuild" Version="31.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
     <!-- 4.14 (not latest) so the analyzer loads in any compiler that can build net10.0 -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" Pinned="true" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" Pinned="true" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.14.0" Pinned="true" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.66.0" />
     <PackageVersion Include="ProjectDefaults" Version="1.0.194" />
     <PackageVersion Include="PuppeteerSharp" Version="26.1.0" />
