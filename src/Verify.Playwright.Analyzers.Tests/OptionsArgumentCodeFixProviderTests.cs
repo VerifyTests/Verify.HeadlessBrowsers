@@ -118,6 +118,35 @@ public class OptionsArgumentCodeFixProviderTests
                 """);
     }
 
+    // The call keeps its ?. : only its arguments change
+    [Test]
+    public async Task ConditionalAccess()
+    {
+        var source = """
+                     using System.Threading.Tasks;
+                     using Microsoft.Playwright;
+
+                     public class Target
+                     {
+                         public Task? Run(IPage? page) =>
+                             page?.GotoAsync("http://localhost", new PageGotoOptions {Timeout = 1000});
+                     }
+                     """;
+
+        await Verify(await ApplyCodeFix(source))
+            .Snapshot(
+                """
+                using System.Threading.Tasks;
+                using Microsoft.Playwright;
+
+                public class Target
+                {
+                    public Task? Run(IPage? page) =>
+                        page?.GotoAsync("http://localhost", timeout: 1000);
+                }
+                """);
+    }
+
     [Test]
     public async Task NamedOptionsArgument()
     {

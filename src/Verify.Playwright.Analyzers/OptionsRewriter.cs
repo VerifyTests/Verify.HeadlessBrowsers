@@ -181,9 +181,14 @@ public static class OptionsRewriter
 
         // Bind the rewritten call in place, so a rewrite that is ambiguous, does not compile,
         // or binds back to the original method is not offered
+        if (Standalone(invocation, newInvocation) is not { } speculative)
+        {
+            return null;
+        }
+
         var bound = model.GetSpeculativeSymbolInfo(
             invocation.SpanStart,
-            newInvocation,
+            speculative,
             SpeculativeBindingOption.BindAsExpression);
         if (bound.Symbol is not IMethodSymbol boundMethod)
         {
@@ -226,6 +231,92 @@ public static class OptionsRewriter
             SimpleNameSyntax simpleName => simpleName.Identifier.ValueText,
             _ => ""
         };
+
+    // The rewritten call as it reads without ?. so it can be bound on its own: page?.GotoAsync(...) as
+    // page.GotoAsync(...). After ?. the call starts with a binding, .GotoAsync, which only binds inside
+    // its conditional access, and Roslyn throws when asked to bind one anywhere else. The call itself
+    // keeps its ?. in the fix: only the bind sees it without.
+    static InvocationExpressionSyntax? Standalone(InvocationExpressionSyntax original, InvocationExpressionSyntax rewritten)
+    {
+        if (LeftmostBinding(original.Expression) is not { } binding)
+        {
+            return rewritten;
+        }
+
+        if (Unbound(binding) is not { } replacement ||
+            LeftmostBinding(rewritten.Expression) is not { } rewrittenBinding)
+        {
+            return null;
+        }
+
+        return rewritten.ReplaceNode(rewrittenBinding, replacement);
+    }
+
+    // The binding a chain starts with: .Page in .Page.GotoAsync, or [0] in [0].GotoAsync
+    static ExpressionSyntax? LeftmostBinding(ExpressionSyntax expression)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case MemberBindingExpressionSyntax or ElementBindingExpressionSyntax:
+                    return expression;
+                case MemberAccessExpressionSyntax memberAccess:
+                    expression = memberAccess.Expression;
+                    continue;
+                case InvocationExpressionSyntax invocation:
+                    expression = invocation.Expression;
+                    continue;
+                case ElementAccessExpressionSyntax elementAccess:
+                    expression = elementAccess.Expression;
+                    continue;
+                case PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                    expression = suppressed.Operand;
+                    continue;
+                default:
+                    return null;
+            }
+        }
+    }
+
+    // A binding written against what its conditional access tests: .Page as holder.Page, [0] as
+    // pages[0]. That receiver can start with a binding of its own, as in holder?.Page?.GotoAsync,
+    // which is resolved the same way.
+    static ExpressionSyntax? Unbound(ExpressionSyntax binding)
+    {
+        var conditional = binding
+            .Ancestors()
+            .OfType<ConditionalAccessExpressionSyntax>()
+            .FirstOrDefault(_ => _.OperatorToken.GetNextToken() == binding.GetFirstToken());
+        if (conditional == null)
+        {
+            return null;
+        }
+
+        var receiver = conditional.Expression;
+        if (LeftmostBinding(receiver) is { } inner)
+        {
+            if (Unbound(inner) is not { } innerReplacement)
+            {
+                return null;
+            }
+
+            receiver = inner == receiver ? innerReplacement : receiver.ReplaceNode(inner, innerReplacement);
+        }
+
+        receiver = receiver.WithoutTrivia();
+        return binding switch
+        {
+            MemberBindingExpressionSyntax member => SyntaxFactory.MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                receiver,
+                member.Name),
+            ElementBindingExpressionSyntax element => SyntaxFactory.ElementAccessExpression(
+                receiver,
+                element.ArgumentList),
+            _ => null
+        };
+    }
 
     // Indexed rather than Any(), which would box the list for every call in every file
     static bool HasInitializerArgument(ArgumentListSyntax list)

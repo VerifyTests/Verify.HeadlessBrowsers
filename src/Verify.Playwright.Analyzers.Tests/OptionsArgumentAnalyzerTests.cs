@@ -47,6 +47,40 @@ public class OptionsArgumentAnalyzerTests
         await Assert.That(diagnostics[0].Id).IsEqualTo("VPW001");
     }
 
+    // A call after ?. is a binding: .GotoAsync means nothing outside its conditional access, and binding
+    // the rewritten call on its own threw inside Roslyn, which surfaced as AD0001 in the consumer's build
+    [Test]
+    [Arguments("page?.GotoAsync(\"http://localhost\", new PageGotoOptions {Timeout = 1000})")]
+    [Arguments("holder?.Page.GotoAsync(\"http://localhost\", new PageGotoOptions {Timeout = 1000})")]
+    [Arguments("holder?.Page?.GotoAsync(\"http://localhost\", new PageGotoOptions {Timeout = 1000})")]
+    [Arguments("holder?.Pages[0]!.GotoAsync(\"http://localhost\", new PageGotoOptions {Timeout = 1000})")]
+    [Arguments("pages?[0].GotoAsync(\"http://localhost\", new PageGotoOptions {Timeout = 1000})")]
+    [Arguments("page?.GotoAsync(\"http://localhost\", new PageGotoOptions {Timeout = 1000}).ContinueWith(_ => 1)")]
+    public async Task ConditionalAccess(string call)
+    {
+        var source = $$"""
+                       using System.Threading.Tasks;
+                       using Microsoft.Playwright;
+
+                       public class Holder
+                       {
+                           public IPage Page { get; } = null!;
+                           public IPage?[] Pages { get; } = [];
+                       }
+
+                       public class Target
+                       {
+                           public Task? Run(IPage? page, Holder? holder, IPage[]? pages) =>
+                               {{call}};
+                       }
+                       """;
+
+        var diagnostics = await TestCompilation.GetAnalyzerDiagnostics(source);
+        await Assert.That(diagnostics.Select(_ => _.Id)).IsEquivalentTo(["VPW001"]);
+        var location = diagnostics[0].Location;
+        await Assert.That((await location.SourceTree!.GetTextAsync()).ToString(location.SourceSpan)).IsEqualTo("new PageGotoOptions {Timeout = 1000}");
+    }
+
     [Test]
     public async Task NamedOptionsArgument()
     {
