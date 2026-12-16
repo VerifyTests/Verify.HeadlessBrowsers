@@ -18,6 +18,35 @@ public sealed class OptionsTypes(INamedTypeSymbol playwrightExtensions, INamedTy
     // Overloads of the Verify.Playwright settings methods, such as PageScreenshotOptions
     public INamedTypeSymbol? VerifyPlaywright { get; } = verifyPlaywright;
 
+    // The names of the overloads in both types. A call by any other name has nowhere to move to.
+    readonly HashSet<string> overloadNames = OverloadNames(playwrightExtensions, verifyPlaywright);
+
+    public bool HasOverloadsNamed(string name) =>
+        overloadNames.Contains(name);
+
+    static HashSet<string> OverloadNames(INamedTypeSymbol playwrightExtensions, INamedTypeSymbol? verifyPlaywright)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        Add(playwrightExtensions);
+        if (verifyPlaywright != null)
+        {
+            Add(verifyPlaywright);
+        }
+
+        return names;
+
+        void Add(INamedTypeSymbol type)
+        {
+            foreach (var member in type.GetMembers())
+            {
+                if (member is IMethodSymbol {IsExtensionMethod: true})
+                {
+                    names.Add(member.Name);
+                }
+            }
+        }
+    }
+
     // Null when the compilation does not reference Verify.Playwright
     public static OptionsTypes? Find(Compilation compilation)
     {
@@ -36,16 +65,17 @@ public sealed class OptionsTypes(INamedTypeSymbol playwrightExtensions, INamedTy
 // as parameters.
 public static class OptionsRewriter
 {
-    const string playwrightNamespace = "Microsoft.Playwright";
-
     public static OptionsRewrite? TryRewrite(
         InvocationExpressionSyntax invocation,
         SemanticModel model,
         OptionsTypes types,
         Cancel cancel)
     {
-        // Cheap syntax check before any semantic work
-        if (!invocation.ArgumentList.Arguments.Any(_ => GetInitializer(_.Expression) != null))
+        // Cheap syntax checks before any semantic work: a method with an overload to move to, which
+        // is only a few hundred names, and a `new() {...}` argument to replace. The second alone let
+        // through every list.Add(new Item {...}).
+        if (!types.HasOverloadsNamed(MethodName(invocation.Expression)) ||
+            !HasInitializerArgument(invocation.ArgumentList))
         {
             return null;
         }
@@ -151,9 +181,14 @@ public static class OptionsRewriter
 
         // Bind the rewritten call in place, so a rewrite that is ambiguous, does not compile,
         // or binds back to the original method is not offered
+        if (Standalone(invocation, newInvocation) is not { } speculative)
+        {
+            return null;
+        }
+
         var bound = model.GetSpeculativeSymbolInfo(
             invocation.SpanStart,
-            newInvocation,
+            speculative,
             SpeculativeBindingOption.BindAsExpression);
         if (bound.Symbol is not IMethodSymbol boundMethod)
         {
@@ -175,8 +210,128 @@ public static class OptionsRewriter
         namedType.Name.EndsWith("Options", StringComparison.Ordinal) &&
         IsPlaywright(namedType);
 
+    // Microsoft.Playwright, compared name by name rather than through ToDisplayString, which allocates
     static bool IsPlaywright(INamedTypeSymbol? type) =>
-        type?.ContainingNamespace?.ToDisplayString() == playwrightNamespace;
+        type?.ContainingNamespace is
+        {
+            Name: "Playwright",
+            ContainingNamespace:
+            {
+                Name: "Microsoft",
+                ContainingNamespace.IsGlobalNamespace: true
+            }
+        };
+
+    // The name the call is made by: page.ClickAsync, page?.ClickAsync, or ClickAsync on its own
+    static string MethodName(ExpressionSyntax expression) =>
+        expression switch
+        {
+            MemberAccessExpressionSyntax memberAccess => memberAccess.Name.Identifier.ValueText,
+            MemberBindingExpressionSyntax memberBinding => memberBinding.Name.Identifier.ValueText,
+            SimpleNameSyntax simpleName => simpleName.Identifier.ValueText,
+            _ => ""
+        };
+
+    // The rewritten call as it reads without ?. so it can be bound on its own: page?.GotoAsync(...) as
+    // page.GotoAsync(...). After ?. the call starts with a binding, .GotoAsync, which only binds inside
+    // its conditional access, and Roslyn throws when asked to bind one anywhere else. The call itself
+    // keeps its ?. in the fix: only the bind sees it without.
+    static InvocationExpressionSyntax? Standalone(InvocationExpressionSyntax original, InvocationExpressionSyntax rewritten)
+    {
+        if (LeftmostBinding(original.Expression) is not { } binding)
+        {
+            return rewritten;
+        }
+
+        if (Unbound(binding) is not { } replacement ||
+            LeftmostBinding(rewritten.Expression) is not { } rewrittenBinding)
+        {
+            return null;
+        }
+
+        return rewritten.ReplaceNode(rewrittenBinding, replacement);
+    }
+
+    // The binding a chain starts with: .Page in .Page.GotoAsync, or [0] in [0].GotoAsync
+    static ExpressionSyntax? LeftmostBinding(ExpressionSyntax expression)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case MemberBindingExpressionSyntax or ElementBindingExpressionSyntax:
+                    return expression;
+                case MemberAccessExpressionSyntax memberAccess:
+                    expression = memberAccess.Expression;
+                    continue;
+                case InvocationExpressionSyntax invocation:
+                    expression = invocation.Expression;
+                    continue;
+                case ElementAccessExpressionSyntax elementAccess:
+                    expression = elementAccess.Expression;
+                    continue;
+                case PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                    expression = suppressed.Operand;
+                    continue;
+                default:
+                    return null;
+            }
+        }
+    }
+
+    // A binding written against what its conditional access tests: .Page as holder.Page, [0] as
+    // pages[0]. That receiver can start with a binding of its own, as in holder?.Page?.GotoAsync,
+    // which is resolved the same way.
+    static ExpressionSyntax? Unbound(ExpressionSyntax binding)
+    {
+        var conditional = binding
+            .Ancestors()
+            .OfType<ConditionalAccessExpressionSyntax>()
+            .FirstOrDefault(_ => _.OperatorToken.GetNextToken() == binding.GetFirstToken());
+        if (conditional == null)
+        {
+            return null;
+        }
+
+        var receiver = conditional.Expression;
+        if (LeftmostBinding(receiver) is { } inner)
+        {
+            if (Unbound(inner) is not { } innerReplacement)
+            {
+                return null;
+            }
+
+            receiver = inner == receiver ? innerReplacement : receiver.ReplaceNode(inner, innerReplacement);
+        }
+
+        receiver = receiver.WithoutTrivia();
+        return binding switch
+        {
+            MemberBindingExpressionSyntax member => SyntaxFactory.MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                receiver,
+                member.Name),
+            ElementBindingExpressionSyntax element => SyntaxFactory.ElementAccessExpression(
+                receiver,
+                element.ArgumentList),
+            _ => null
+        };
+    }
+
+    // Indexed rather than Any(), which would box the list for every call in every file
+    static bool HasInitializerArgument(ArgumentListSyntax list)
+    {
+        var arguments = list.Arguments;
+        for (var index = 0; index < arguments.Count; index++)
+        {
+            if (GetInitializer(arguments[index].Expression) != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // `new() {...}` or `new XOptions {...}` with at least one member and no constructor arguments
     static InitializerExpressionSyntax? GetInitializer(ExpressionSyntax expression)
