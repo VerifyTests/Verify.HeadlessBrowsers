@@ -18,6 +18,35 @@ public sealed class OptionsTypes(INamedTypeSymbol playwrightExtensions, INamedTy
     // Overloads of the Verify.Playwright settings methods, such as PageScreenshotOptions
     public INamedTypeSymbol? VerifyPlaywright { get; } = verifyPlaywright;
 
+    // The names of the overloads in both types. A call by any other name has nowhere to move to.
+    readonly HashSet<string> overloadNames = OverloadNames(playwrightExtensions, verifyPlaywright);
+
+    public bool HasOverloadsNamed(string name) =>
+        overloadNames.Contains(name);
+
+    static HashSet<string> OverloadNames(INamedTypeSymbol playwrightExtensions, INamedTypeSymbol? verifyPlaywright)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        Add(playwrightExtensions);
+        if (verifyPlaywright != null)
+        {
+            Add(verifyPlaywright);
+        }
+
+        return names;
+
+        void Add(INamedTypeSymbol type)
+        {
+            foreach (var member in type.GetMembers())
+            {
+                if (member is IMethodSymbol {IsExtensionMethod: true})
+                {
+                    names.Add(member.Name);
+                }
+            }
+        }
+    }
+
     // Null when the compilation does not reference Verify.Playwright
     public static OptionsTypes? Find(Compilation compilation)
     {
@@ -36,16 +65,17 @@ public sealed class OptionsTypes(INamedTypeSymbol playwrightExtensions, INamedTy
 // as parameters.
 public static class OptionsRewriter
 {
-    const string playwrightNamespace = "Microsoft.Playwright";
-
     public static OptionsRewrite? TryRewrite(
         InvocationExpressionSyntax invocation,
         SemanticModel model,
         OptionsTypes types,
         Cancel cancel)
     {
-        // Cheap syntax check before any semantic work
-        if (!invocation.ArgumentList.Arguments.Any(_ => GetInitializer(_.Expression) != null))
+        // Cheap syntax checks before any semantic work: a method with an overload to move to, which
+        // is only a few hundred names, and a `new() {...}` argument to replace. The second alone let
+        // through every list.Add(new Item {...}).
+        if (!types.HasOverloadsNamed(MethodName(invocation.Expression)) ||
+            !HasInitializerArgument(invocation.ArgumentList))
         {
             return null;
         }
@@ -175,8 +205,42 @@ public static class OptionsRewriter
         namedType.Name.EndsWith("Options", StringComparison.Ordinal) &&
         IsPlaywright(namedType);
 
+    // Microsoft.Playwright, compared name by name rather than through ToDisplayString, which allocates
     static bool IsPlaywright(INamedTypeSymbol? type) =>
-        type?.ContainingNamespace?.ToDisplayString() == playwrightNamespace;
+        type?.ContainingNamespace is
+        {
+            Name: "Playwright",
+            ContainingNamespace:
+            {
+                Name: "Microsoft",
+                ContainingNamespace.IsGlobalNamespace: true
+            }
+        };
+
+    // The name the call is made by: page.ClickAsync, page?.ClickAsync, or ClickAsync on its own
+    static string MethodName(ExpressionSyntax expression) =>
+        expression switch
+        {
+            MemberAccessExpressionSyntax memberAccess => memberAccess.Name.Identifier.ValueText,
+            MemberBindingExpressionSyntax memberBinding => memberBinding.Name.Identifier.ValueText,
+            SimpleNameSyntax simpleName => simpleName.Identifier.ValueText,
+            _ => ""
+        };
+
+    // Indexed rather than Any(), which would box the list for every call in every file
+    static bool HasInitializerArgument(ArgumentListSyntax list)
+    {
+        var arguments = list.Arguments;
+        for (var index = 0; index < arguments.Count; index++)
+        {
+            if (GetInitializer(arguments[index].Expression) != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // `new() {...}` or `new XOptions {...}` with at least one member and no constructor arguments
     static InitializerExpressionSyntax? GetInitializer(ExpressionSyntax expression)
