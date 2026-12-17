@@ -27,6 +27,7 @@
     [ModuleInitializer]
     public static void InitOther()
     {
+        VerifierSettings.AddExtraSettings(_ => _.OmitTrailingIndentSpace = true);
         VerifyImageMagick.RegisterComparers(.12);
         VerifierSettings.InitializePlugins();
     }
