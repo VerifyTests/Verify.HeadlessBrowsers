@@ -4,7 +4,9 @@
 #nullable enable
 
 using Microsoft.Playwright;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace VerifyTests;
 
@@ -206,5 +208,39 @@ public static partial class VerifyPlaywright
                 Style = style,
                 Timeout = timeout,
                 Type = type
+            });
+
+    public static SettingsTask RecordVideo(
+        this SettingsTask settings,
+        Func<Task> action,
+        int? fps = null,
+        Func<ScreencastFrame, Task>? onFrame = null,
+        int? quality = null,
+        ScreencastSize? size = null) =>
+        settings.RecordVideo(
+            action,
+            new ScreencastStartOptions
+            {
+                Fps = fps,
+                OnFrame = onFrame,
+                Quality = quality,
+                Size = size
+            });
+
+    public static void RecordVideo(
+        this VerifySettings settings,
+        Func<Task> action,
+        int? fps = null,
+        Func<ScreencastFrame, Task>? onFrame = null,
+        int? quality = null,
+        ScreencastSize? size = null) =>
+        settings.RecordVideo(
+            action,
+            new ScreencastStartOptions
+            {
+                Fps = fps,
+                OnFrame = onFrame,
+                Quality = quality,
+                Size = size
             });
 }

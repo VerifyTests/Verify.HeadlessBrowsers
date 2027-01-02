@@ -311,6 +311,122 @@ await Verify(element)
 <!-- endSnippet -->
 
 
+### Video
+
+There are two ways to capture what happens over time. Both apply to a page, an element, or a locator.
+
+|  | `RecordVideo` | `CaptureFrames` |
+| --- | --- | --- |
+| Produces | A webm, next to the usual html and image | An image per frame, in place of the usual one |
+| Time | Real | Stepped between frames |
+| A change to only the animation | Is not detected | Fails the verification |
+| Use | To show a reviewer what the test did | To verify an animation |
+
+
+#### RecordVideo
+
+Records a video while an action runs:
+
+<!-- snippet: RecordVideo -->
+<a id='snippet-RecordVideo'></a>
+```cs
+await page.GotoAsync("http://localhost:5000/Menu");
+await Verify(page)
+    .RecordVideo(async () =>
+    {
+        await page.ClickAsync("#toggle");
+        await Expect(page.Locator("#menu")).ToHaveTextAsync("open");
+    });
+```
+<sup><a href='/src/Tests/PlaywrightTests.cs#L307-L317' title='Snippet source file'>snippet source</a> | <a href='#snippet-RecordVideo' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The result is three files:
+
+ * `PlaywrightTests.RecordVideo.verified.html`
+ * `PlaywrightTests.RecordVideo.verified.png`
+ * `PlaywrightTests.RecordVideo.verified.webm`
+
+The html and the image are captured once the action has completed, so the action should end by waiting for the page to reach its final state.
+
+The bytes of a video differ on every run, even when nothing on the page has changed, so a video that differs does not fail the verification. Only the html and the image are compared. When either of them differs the video is out of date, and is replaced along with them.
+
+To have that apply to the image as well as the html, the image is not passed to any converter registered for its extension.
+
+The video is always of the whole page, including when verifying an element or a locator. The [Screencast.StartAsync](https://playwright.dev/dotnet/docs/api/class-screencast#screencast-start) options are optional parameters. `Path` is not supported, since Verify stores the video itself.
+
+<!-- snippet: RecordVideoOptions -->
+<a id='snippet-RecordVideoOptions'></a>
+```cs
+await Verify(menu)
+    .RecordVideo(
+        async () =>
+        {
+            await page.ClickAsync("#toggle");
+            await Expect(menu).ToHaveTextAsync("open");
+        },
+        fps: 10,
+        size: new()
+        {
+            Width = 160,
+            Height = 90
+        });
+```
+<sup><a href='/src/Tests/PlaywrightTests.cs#L327-L343' title='Snippet source file'>snippet source</a> | <a href='#snippet-RecordVideoOptions' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+Recording requires the ffmpeg that Playwright installs along with its browsers.
+
+
+#### CaptureFrames
+
+Captures an image, moves the time of the page on by an interval (in milliseconds), and repeats:
+
+<!-- snippet: CaptureFrames -->
+<a id='snippet-CaptureFrames'></a>
+```cs
+// Time has to be paused before the page loads
+await page.Clock.PauseAtAsync("2000-01-01");
+await page.GotoAsync("http://localhost:5000/Menu");
+await Verify(page)
+    .CaptureFrames(
+        count: 5,
+        interval: 100,
+        action: () => page.ClickAsync("#toggle"));
+```
+<sup><a href='/src/Tests/PlaywrightTests.cs#L411-L422' title='Snippet source file'>snippet source</a> | <a href='#snippet-CaptureFrames' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The first frame is the page directly after the action, and here the last is 400ms later:
+
+<img src="/src/Tests/PlaywrightTests.CaptureFrames%23frame_0001.verified.png" width="150px"> <img src="/src/Tests/PlaywrightTests.CaptureFrames%23frame_0003.verified.png" width="150px"> <img src="/src/Tests/PlaywrightTests.CaptureFrames%23frame_0005.verified.png" width="150px">
+
+Time stands still while each image is captured, so the frames do not depend on the speed of the machine. For that the [clock](https://playwright.dev/dotnet/docs/clock) of the page has to be paused before the page is loaded, and `CaptureFrames` throws when it is not. Waiting inside the action, for example with `WaitForTimeoutAsync`, does not move time on.
+
+ * CSS animations, CSS transitions, and the Web Animations API are stepped, as is script that uses timers, dates, or `requestAnimationFrame`.
+ * Animations that are running before the action are completed first. Those that never complete are returned to their start.
+ * With no action, the animations that are already on the page are captured from their start.
+ * An animation shorter than the browser takes to render once, about 16ms, can be over before the first frame.
+ * Smooth scrolling, `<video>`, animated images, and responses from a server are not controlled by the clock of the page, and can differ between runs.
+
+The screenshot options apply to each frame:
+
+<!-- snippet: CaptureFramesLocator -->
+<a id='snippet-CaptureFramesLocator'></a>
+```cs
+await Verify(page.Locator("#menu"))
+    .CaptureFrames(
+        count: 3,
+        interval: 200,
+        action: () => page.ClickAsync("#toggle"))
+    .LocatorScreenshotOptions(
+        type: ScreenshotType.Jpeg,
+        screenshotOnly: true);
+```
+<sup><a href='/src/Tests/PlaywrightTests.cs#L432-L443' title='Snippet source file'>snippet source</a> | <a href='#snippet-CaptureFramesLocator' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+
 ### Options as named arguments
 
 Many Playwright methods take their options as a final options object:
@@ -340,7 +456,7 @@ await button.ClickAsync(timeout: 10_000);
 
 The extension methods are in the `Microsoft.Playwright` namespace, so no extra `using` is needed. They are generated from the Playwright API, and cover every method (on `IPage`, `ILocator`, `IFrame`, `IBrowserContext`, the assertions, and the others) whose last parameter is a Playwright options object. Obsolete methods and obsolete options are skipped.
 
-The Verify.Playwright settings methods follow the same pattern: `PageScreenshotOptions`, `ElementScreenshotOptions`, `LocatorScreenshotOptions` and `PageLoadState` each have an overload that takes the options as optional parameters, alongside the existing overload that takes an options object.
+The Verify.Playwright settings methods follow the same pattern: `PageScreenshotOptions`, `ElementScreenshotOptions`, `LocatorScreenshotOptions`, `PageLoadState` and `RecordVideo` each have an overload that takes the options as optional parameters, alongside the existing overload that takes an options object.
 
 
 #### VPW001: Use named arguments instead of a Playwright options object
