@@ -2,6 +2,7 @@
 *.snk binary
 *.png binary
 *.jpg binary
+*.webm binary
 
 
 # Verify
