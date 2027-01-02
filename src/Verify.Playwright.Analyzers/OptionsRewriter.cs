@@ -322,9 +322,9 @@ public static class OptionsRewriter
     static bool HasInitializerArgument(ArgumentListSyntax list)
     {
         var arguments = list.Arguments;
-        for (var index = 0; index < arguments.Count; index++)
+        foreach (var argument in arguments)
         {
-            if (GetInitializer(arguments[index].Expression) != null)
+            if (GetInitializer(argument.Expression) != null)
             {
                 return true;
             }
